@@ -1,5 +1,5 @@
 // Studio Konten: menyimpan berkas terenkripsi dan membukanya di perangkat ini saja. Isi yang sudah terbuka tidak pernah disimpan.
-const V='0f0725ce041b',KULIT='kulit-'+V,DATA='data',DASAR=['index.html','peta.bin','manifest.webmanifest','f/g.woff2','ikon-192.png'];
+const V='5e228967e4ef',KULIT='kulit-'+V,DATA='data',DASAR=['index.html','peta.bin','manifest.webmanifest','f/g.woff2','ikon-192.png'];
 const jenis={html:'text/html;charset=utf-8',webp:'image/webp',mp4:'video/mp4'},akar=new URL('./',self.location).href;
 const db=()=>new Promise((y,t)=>{const r=indexedDB.open('studio-konten',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>y(r.result);r.onerror=()=>t(r.error)});
 const baca=async()=>{const d=await db();return new Promise((y,t)=>{const r=d.transaction('k').objectStore('k').get('kunci');r.onsuccess=()=>{d.close();y(r.result)};r.onerror=()=>{d.close();t(r.error)}})};
@@ -12,10 +12,10 @@ return new Response(await buka(k,p,await r.arrayBuffer()),{headers:{'Content-Typ
 const kulit=async n=>await(await caches.open(KULIT)).match(akar+n)||fetch(akar+n);
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(KULIT);await Promise.all(DASAR.map(async f=>{const r=await fetch(akar+f,{cache:'no-cache'});if(!r.ok)throw Error(f);await c.put(akar+f,r)}));
 const k=await baca().catch(()=>null);if(k)try{const m=JSON.parse(new TextDecoder().decode(await buka(k,'peta',await(await c.match(akar+'peta.bin')).arrayBuffer()))),d=await caches.open(DATA),u=akar+'d/'+m['app.html'][0]+'.bin';if(!await d.match(u)){const r=await fetch(u);if(r.ok)await d.put(u,r)}}catch{}
-if(!self.registration.active)await self.skipWaiting()})()));
-self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const n of await caches.keys())if(n.startsWith('kulit-')&&n!==KULIT)await caches.delete(n);
+if(!self.registration.active||!k)await self.skipWaiting()})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{let lama=false;for(const n of await caches.keys())if(n.startsWith('kulit-')&&n!==KULIT){lama=true;await caches.delete(n)}
 const k=await baca().catch(()=>null);if(k)try{const m=await ambilPeta(k),pakai=new Set(Object.values(m).map(x=>akar+'d/'+x[0]+'.bin')),d=await caches.open(DATA);for(const r of await d.keys())if(!pakai.has(r.url))await d.delete(r)}catch{}
-await self.clients.claim()})()));
+await self.clients.claim();if(lama&&!k)for(const c of await self.clients.matchAll({type:'window'}))c.navigate(c.url).catch(()=>{})})()));
 self.addEventListener('message',e=>{if(e.data==='ganti')self.skipWaiting();
 if(e.data==='kunci'){peta=null}
 if(e.data==='simpan'){const t=e.ports[0];e.waitUntil((async()=>{try{const m=await ambilPeta(await baca()),c=await caches.open(DATA),L=Object.values(m),tot=L.reduce((a,x)=>a+x[1],0);let done=0,i=0;
